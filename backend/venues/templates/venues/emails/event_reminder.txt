@@ -1,0 +1,17 @@
+
+Hello {{ attendee_name }},
+
+This is a friendly reminder that your registered event is coming up soon!
+
+Event Details:
+Event Name: {{ event_name }}
+Event Date: {{ event_date }}
+Start Time: {{ start_time }}
+Venue: {{ venue_name }}
+
+Please arrive on time.
+
+We look forward to seeing you!
+
+Thank you,
+EventSphere Team

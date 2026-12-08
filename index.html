@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventSphere Dashboard</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- PDF Generation Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="{% static 'script.js' %}" defer></script>
+</head>
+
+<body>
+    <!-- EventSphere Login Screen -->
+    <section id="loginScreen" class="login-screen">
+        <div class="login-card">
+            <h1>▦ Event<span>Sphere</span></h1>
+            <p>Welcome back! Please log in.</p>
+
+            <form id="loginForm">
+                <label for="loginUsername">Username</label>
+                <input
+                    type="text"
+                    id="loginUsername"
+                    placeholder="Enter username"
+                    required
+                >
+
+                <label for="loginPassword">Password</label>
+                <input
+                    type="password"
+                    id="loginPassword"
+                    placeholder="Enter password"
+                    required
+                >
+
+                <p id="loginError" class="login-error"></p>
+
+                <button type="submit" id="loginSubmitBtn">
+                    Login
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Existing Dashboard -->
+    <div id="dashboardApp">
+    <aside class="sidebar">
+        <h2 class="brand">▦ Event<span>Sphere</span></h2>
+        <nav id="sidebarNav">
+            <a href="#dashboard" data-section="dashboard">⌂ <span>Dashboard</span></a>
+            <a href="#events" data-section="events">▦ <span>Events</span></a>
+            <a href="#venues" data-section="venues">♦ <span>Venues</span></a>
+            <a href="#resources" data-section="resources">⬡ <span>Resources</span></a>
+            <a href="#attendees" data-section="attendees">♟ <span>Attendees</span></a>
+            <a href="#vendors" data-section="vendors">↔ <span>Vendors</span></a>
+            <a href="#scheduling" data-section="scheduling" class="active">▦ <span>Scheduling</span></a>
+            
+           <a href="#expenses" data-section="expenses">
+    💰 <span>Budget & Expenses</span>
+</a>
+<a href="#sponsorships" data-section="sponsorships">
+    🤝 <span>Sponsorships</span>
+</a>
+
+<a href="#expense-approval" data-section="expense-approval">
+    ✔ <span>Expense Approval</span>
+</a>
+
+<a href="#testing-performance" data-section="testing-performance">
+    🧪 <span>Testing & Performance</span>
+</a>
+
+
+            <a href="#reports" data-section="reports">▥ <span>Reports</span></a>
+            <a href="#forecasting" data-section="forecasting">📊 <span>Forecasting</span></a>
+            <a href="#notifications" data-section="notifications">
+    🔔 <span>Notifications</span>
+</a>
+           <button id="logoutBtn" type="button">Logout</button> 
+        </nav>
+
+        <a class="settings" href="#settings" data-section="settings">⚙ <span>Settings</span></a>
+    </aside>
+
+    <main class="main" id="dashboard">
+        <header class="topbar">
+            <input type="search" id="searchInput" placeholder="⌕  Search events, venues, or resources..." aria-label="Search dashboard">
+          
+        </header>
+
+    
+<section class="heading" id="dashboardHeading">
+    <h1>Event Management</h1>
+    <p>Create, view and manage your events efficiently.</p>
+</section>
+
+<!-- Dashboard Summary Cards -->
+<section class="stats-grid">
+    <article class="stat-card events-stat">
+        <div class="stat-icon">▦</div>
+        <div>
+            <p>Total Events</p>
+            <h2 id="totalEventsCount">0</h2>
+        </div>
+    </article>
+
+    <article class="stat-card upcoming-stat">
+        <div class="stat-icon">▦</div>
+        <div>
+            <p>Upcoming Events</p>
+            <h2 id="upcomingEventsCount">0</h2>
+        </div>
+    </article>
+
+<!-- Total Resources -->
+<article class="stat-card resources-stat">
+    <div class="stat-icon">📦</div>
+    <div>
+        <p>Total Resources</p>
+        <h2 id="dashboardTotalResources">0</h2>
+    </div>
+</article>
+
+
+    <article class="stat-card venues-stat">
+        <div class="stat-icon">♦</div>
+        <div>
+            <p>Available Venues</p>
+            <h2 id="availableVenuesCount">0</h2>
+        </div>
+    </article>
+
+
+
+</section>
+
+<!-- Dashboard overview panels -->
+<div class="dashboard-overview-grid">
+
+    <!-- Quick Actions -->
+    <section class="dashboard-panel">
+        <h3>Quick Actions</h3>
+        <button type="button" class="dashboard-action"
+                id="quickCreateEvent">+ Create New Event</button>
+        <button type="button" class="dashboard-action"
+                id="quickAddVenue">+ Add Venue</button>
+        <button type="button" class="dashboard-action"
+                id="quickAddResource">+ Add Resource</button>
+        <button type="button" class="dashboard-action"
+                id="quickAddAttendee">+ Add Attendee</button>
+        <button type="button" class="dashboard-action"
+                id="quickAddVendor">+ Add Vendor</button>
+    </section>
+
+    <!-- Upcoming Events -->
+    <section class="dashboard-panel">
+        <h3>Upcoming Events</h3>
+        <div class="dashboard-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Date &amp; Time</th>
+                        <th>Venue</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="dashboardUpcomingEvents">
+                    <tr><td colspan="4">Loading events...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Next Event -->
+    <section class="dashboard-panel">
+        <h3>Next Event</h3>
+        <div id="dashboardNextEvent">
+            Loading next event...
+        </div>
+    </section>
+
+    <!-- Recent Venues -->
+    <section class="dashboard-panel">
+        <h3>Recent Venues</h3>
+        <div class="dashboard-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Venue</th>
+                        <th>Location</th>
+                        <th>Capacity</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="dashboardRecentVenues">
+                    <tr><td colspan="4">Loading venues...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Resource Overview -->
+    <section class="dashboard-panel">
+        <h3>Resource Overview</h3>
+        <div class="dashboard-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Resource</th>
+                        <th>Category</th>
+                        <th>Available</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="dashboardResourceOverview">
+                    <tr><td colspan="4">Loading resources...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- System Status -->
+
+<!-- API Test Panel -->
+<section class="dashboard-panel api-test-panel">
+
+    <div class="api-test-heading">
+        <h3>API Test (Postman)</h3>
+        <span id="dashboardApiStatus"
+              class="api-status-badge is-loading">
+            
+        </span>
+    </div>
+
+
+<!-- Mini API Request Tester -->
+<div class="api-crud-tools">
+
+    <h4>Test API Operations</h4>
+
+    <div class="api-crud-fields">
+
+        <select id="apiCrudMethod">
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+            <option value="PUT">PUT</option>
+            <option value="DELETE">DELETE</option>
+        </select>
+
+        <input
+            type="text"
+            id="apiCrudEndpoint"
+            value="events/"
+            placeholder="Example: events/"
+        >
+
+    </div>
+
+    <label for="apiCrudBody">Request Body (JSON)</label>
+
+    <textarea
+        id="apiCrudBody"
+        rows="8"
+        placeholder="Enter JSON data for POST or PUT..."
+    ></textarea>
+
+    <button
+        type="button"
+        id="runApiCrudRequest"
+        class="api-test-button">
+        Send Request
+    </button>
+
+    <div class="api-crud-response">
+
+        <strong id="apiCrudStatus">Ready to test</strong>
+
+        <pre id="apiCrudResponse">Your API response will appear here.</pre>
+
+    </div>
+
+</div>
+</section>
+</div>
+<!-- Analytics Dashboard -->
+<section class="analytics-dashboard" id="dashboardAnalytics">
+
+    <div class="analytics-heading">
+        <h2>📊 Event Analytics</h2>
+        <p>Insights and performance overview of your events.</p>
+    </div>
+
+    <div class="analytics-grid">
+
+        <div class="analytics-card">
+            <h3>Monthly Event Trends</h3>
+            <canvas id="monthlyEventsChart"></canvas>
+        </div>
+
+        <div class="analytics-card">
+            <h3>Event Status Distribution</h3>
+            <canvas id="eventStatusChart"></canvas>
+        </div>
+
+        <div class="analytics-card">
+            <h3>Budget Overview</h3>
+            <canvas id="budgetAnalyticsChart"></canvas>
+        </div>
+
+        <div class="analytics-card">
+            <h3>Attendee Distribution</h3>
+            <canvas id="attendeeAnalyticsChart"></canvas>
+        </div>
+
+    </div>
+
+</section>
+<section class="scheduling-layout">
+            <article class="panel schedule-form-panel">
+                <h2>Create New Event Schedule</h2>
+                <form id="eventForm">
+                    <input type="hidden" id="eventId">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="eventName">Event Name <b>*</b></label>
+                            <input id="eventName" type="text" placeholder="e.g. Tech Conference" required>
+                        </div>
+                        <div class="field">
+                            <label for="eventType">Event Type <b>*</b></label>
+                            <select id="eventType" required>
+                                <option value="">Select type</option>
+                                <option>Conference</option><option>Workshop</option><option>Concert</option>
+                                <option>Corporate</option><option>Seminar</option><option>Social</option>
+                                <option>Business</option><option>Internal</option><option>Education</option><option>Other</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="eventDate">Date <b>*</b></label>
+                            <input id="eventDate" type="date" required>
+                        </div>
+                        <div class="field">
+                            <label for="startTime">Start Time <b>*</b></label>
+                            <input id="startTime" type="time" required>
+                        </div>
+                        <div class="field">
+                            <label for="endTime">End Time <b>*</b></label>
+                            <input id="endTime" type="time" required>
+                        </div>
+                        <div class="field">
+                            <label for="attendees">Expected Attendees <b>*</b></label>
+                            type="number" min="1" placeholder="100" required>
+                        </div>
+                        <div class="field">
+                            <label for="budget">Budget (₹) <b>*</b></label>
+                            <input id="budget" type="number" min="0" placeholder="50000" required>
+                        </div>
+                        <div class="field">
+                            <label for="eventStatus">Status <b>*</b></label>
+                            <select id="eventStatus" required>
+                                <option value="Planned">Planned</option>
+                                <option value="Active">Active</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="field full-width">
+                            <label for="eventVenue">Venue <b>*</b></label>
+                            <select id="eventVenue" required><option value="">Loading venues...</option></select>
+                        </div>
+                        <div class="field full-width">
+                            <label for="description">Description</label>
+                            <textarea id="description" rows="2" placeholder="Enter event description..."></textarea>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="button secondary" id="clearEventForm">Clear</button>
+                        <button type="button" class="button outline" id="checkAvailability">▦ Check Availability</button>
+                        <button type="submit" class="button" id="saveEventButton">✓ Schedule Event</button>
+                    </div>
+                    <p id="eventFormMessage" class="message" role="status"></p>
+                </form>
+            </article>
+
+            <article class="panel calendar-panel">
+                <div class="calendar-header">
+                    <button type="button" id="prevMonth" class="calendar-arrow" aria-label="Previous month">‹</button>
+                    <h2 id="calendarMonth">Calendar</h2>
+                    <button type="button" id="nextMonth" class="calendar-arrow" aria-label="Next month">›</button>
+                </div>
+                <div class="calendar-weekdays">
+                    <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                </div>
+                <div class="calendar-days" id="calendarDays"></div>
+                <div class="calendar-legend">
+                    <span><i class="dot available-dot"></i> Available</span>
+                    <span><i class="dot booked-dot"></i> Booked</span>
+                    <span><i class="dot selected-dot"></i> Selected</span>
+                </div>
+            </article>
+
+            <article class="availability-panel" id="availabilityPanel">
+                <div class="availability-status">
+                    <span class="status-check" id="availabilityIcon">✓</span>
+                    <div><h2 id="availabilityTitle">Check venue availability</h2><p id="availabilityText">Choose a date, time, and venue to check for conflicts.</p></div>
+                </div>
+                <div class="availability-details">
+                    <div class="detail-row"><span class="detail-icon">♧</span><div><small>Venue</small><strong id="availabilityVenue">Not selected</strong></div></div>
+                    <div class="detail-row"><span class="detail-icon">◷</span><div><small>Time Slot</small><strong id="availabilityTime">Not selected</strong></div></div>
+                    <div class="detail-row"><span class="detail-icon">♟</span><div><small>Capacity</small><strong id="availabilityCapacity">—</strong></div></div>
+                </div>
+                <button type="button" class="button success-button" id="scheduleFromPanel">✓ Schedule Event</button>
+            </article>
+        </section>
+
+        <section class="panel events" id="events">
+            <div class="events-heading">
+                <div><h2>Scheduled Events</h2><p class="subheading">Manage your upcoming and existing events</p></div>
+                <input type="search" id="eventTableSearch" placeholder="⌕  Search events..." aria-label="Search scheduled events">
+            </div>
+            <p id="eventMessage" class="message" role="status"></p>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>#</th><th>Event Name</th><th>Type</th><th>Date &amp; Time</th><th>Venue</th><th>Attendees</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody id="eventTable"><tr><td colspan="8">Loading events...</td></tr></tbody>
+                </table>
+            </div>
+            <div class="table-footer"><span id="eventCount">Showing 0 events</span></div>
+        </section>
+
+       
+<section class="panel events" id="resources">
+    <div class="events-heading">
+        <div>
+            <h2>Resource Management</h2>
+            <p class="subheading">Manage event resources and their availability.</p>
+        </div>
+        <button type="button" class="button" id="showResourceForm">
+            + Add Resource
+        </button>
+    </div>
+
+    <p id="resourceMessage" class="message" role="status"></p>
+
+    <!-- Resource Statistics -->
+    <div class="resource-stats">
+        <div class="resource-stat-card total">
+            <div class="resource-stat-icon">📦</div>
+            <div>
+                <p>Total Resources</p>
+                <h3 id="resourceStatsTotalCount">0</h3>
+            </div>
+        </div>
+
+        <div class="resource-stat-card available">
+            <div class="resource-stat-icon">✓</div>
+            <div>
+                <p>Available</p>
+                <h3 id="availableResourcesCount">0</h3>
+            </div>
+        </div>
+
+        <div class="resource-stat-card in-use">
+            <div class="resource-stat-icon">👥</div>
+            <div>
+                <p>In Use</p>
+                <h3 id="inUseResourcesCount">0</h3>
+            </div>
+        </div>
+
+        <div class="resource-stat-card unavailable">
+            <div class="resource-stat-icon">◷</div>
+            <div>
+                <p>Unavailable</p>
+                <h3 id="unavailableResourcesCount">0</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resource List -->
+    <div class="resource-list-card">
+        <div class="resource-list-heading">
+            <h3>Resource List</h3>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Resource Name</th>
+                        <th>Type</th>
+                        <th>Total Quantity</th>
+                        <th>Available Quantity</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="resourceTableBody">
+                    <tr>
+                        <td colspan="7">Loading resources...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-footer">
+            <span id="resourceTableCount">Showing 0 resources</span>
+        </div>
+    </div>
+
+<!-- RESOURCE OPTIMIZATION -->
+<div class="resource-list-card">
+    <div class="resource-list-heading">
+        <h3>Resource Optimization Dashboard</h3>
+        <p>Monitor resource usage and venue availability.</p>
+    </div>
+
+    <div class="resource-stats">
+        <div class="resource-stat-card total">
+            <div>
+                <p>Total Venues</p>
+                <h3 id="optimizationTotalVenues">0</h3>
+            </div>
+        </div>
+
+        <div class="resource-stat-card available">
+            <div>
+                <p>Available Venues</p>
+                <h3 id="optimizationAvailableVenues">0</h3>
+            </div>
+        </div>
+
+        <div class="resource-stat-card in-use">
+            <div>
+                <p>Total Resources</p>
+                <h3 id="optimizationTotalResources">0</h3>
+            </div>
+        </div>
+
+        <div class="resource-stat-card unavailable">
+            <div>
+                <p>Data Errors</p>
+                <h3 id="optimizationDataErrors">0</h3>
+            </div>
+        </div>
+    </div>
+
+    <h3>Resource Utilization Analysis</h3>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Resource</th>
+                    <th>Category</th>
+                    <th>Total</th>
+                    <th>Available</th>
+                    <th>Used</th>
+                    <th>Utilization</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="optimizationResourceTable">
+                <tr>
+                    <td colspan="7">Loading resource analysis...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+<!-- RESOURCE RECOMMENDATIONS -->
+<div class="resource-list-card">
+    <h3>Resource Availability Recommendations</h3>
+    <p>Select an event to find suitable venues and available resources.</p>
+
+    <div class="field">
+        <label for="optimizationEventSelect">Select Event</label>
+        <select id="optimizationEventSelect">
+            <option value="">Select an event</option>
+        </select>
+    </div>
+
+    <div id="optimizationRequirements"></div>
+
+    <button type="button" class="button" id="getResourceRecommendations">
+        Get Recommendations
+    </button>
+
+    <div id="resourceRecommendationResults">
+        <p>Select an event to view recommendations.</p>
+    </div>
+
+</div>
+
+<!-- RESOURCE UTILIZATION CHART -->
+<div class="resource-list-card">
+    <h3>Resource Utilization Chart</h3>
+    <canvas id="resourceUtilizationChart"></canvas>
+</div>
+<!-- END RECOMMENDATIONS AND CHART -->
+
+</div>
+<!-- END RESOURCE OPTIMIZATION -->
+
+    <!-- Add / Edit Resource Form -->
+    <div class="form-card resource-form-card" id="resourceFormSection" >
+        <h2 id="resourceFormTitle">Add New Resource</h2>
+
+        <form id="resourceForm">
+            <input type="hidden" id="resourceId">
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="resourceName">Resource Name *</label>
+                    <input
+                        id="resourceName"
+                        type="text"
+                        placeholder="Enter resource name"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="resourceCategory">Type *</label>
+                    <select id="resourceCategory" required>
+                        <option value="">Select type</option>
+                        <option>Equipment</option>
+                        <option>Electronics</option>
+                        <option>Furniture</option>
+                        <option>Decoration</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="resourceQuantity">Total Quantity *</label>
+                    <input
+                        id="resourceQuantity"
+                        type="number"
+                        min="1"
+                        step="1"
+                        placeholder="Enter total quantity"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="availableQuantity">Available Quantity *</label>
+                    <input
+                        id="availableQuantity"
+                        type="number"
+                        min="0"
+                        step="1"
+                        placeholder="Enter available quantity"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="resourceAvailability">Availability Status *</label>
+                    <select id="resourceAvailability" required>
+                        <option value="Available">Available</option>
+                        <option value="In Use">In Use</option>
+                        <option value="Unavailable">Unavailable</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="resourceDescription">Description</label>
+                    <textarea
+                        id="resourceDescription"
+                        rows="3"
+                        placeholder="Enter description (optional)"
+                    ></textarea>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="reset" class="button secondary">
+                    Clear
+                </button>
+                <button
+                    type="submit"
+                    class="button"
+                    id="saveResourceButton">
+                    Save Resource
+                </button>
+            </div>
+
+            <p id="resourceFormMessage" class="message" role="status"></p>
+        </form>
+    </div>
+</section>
+
+
+    <!-- Venue Availability -->
+    <div class="resource-list-card">
+        <div class="resource-list-heading">
+            <h3>Venue Availability Analysis</h3>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Venue</th>
+                        <th>Location</th>
+                        <th>Capacity</th>
+                        <th>Assigned Events</th>
+                        <th>Availability</th>
+                    </tr>
+                </thead>
+
+                <tbody id="optimizationVenueTable">
+                    <tr>
+                        <td colspan="5">Loading venue analysis...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+<!-- END RESOURCE OPTIMIZATION DASHBOARD -->
+
+       <!-- VENUE MANAGEMENT -->
+<section class="venue-page" id="venues">
+
+    <div class="venue-page-heading">
+        <div>
+            <h1>Venue Management</h1>
+            <p>Manage event venues and their availability.</p>
+        </div>
+        <button type="button" id="showAddVenue">+ Add Venue</button>
+    </div>
+
+    <!-- Statistics -->
+    <div class="venue-stats">
+        <div class="venue-stat-card blue">
+            <h3>Total Venues</h3>
+            <p id="totalVenuesCount">0</p>
+        </div>
+
+        <div class="venue-stat-card green">
+            <h3>Available Venues</h3>
+            <p id="venueAvailableCount">0</p>
+        </div>
+
+        <div class="venue-stat-card red">
+            <h3>Booked Venues</h3>
+            <p id="bookedVenuesCount">0</p>
+        </div>
+
+        <div class="venue-stat-card purple">
+            <h3>Total Capacity</h3>
+            <p id="totalVenueCapacity">0</p>
+        </div>
+    </div>
+
+    <!-- Venue List -->
+    <div class="venue-panel">
+        <div class="venue-list-heading">
+            <h2>Venue List</h2>
+            <input
+                type="search"
+                id="venueSearchInput"
+                placeholder="Search by name or location..."
+            >
+        </div>
+
+        <p id="venueMessage" role="status"></p>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Venue Name</th>
+                        <th>Location</th>
+                        <th>Capacity</th>
+                        <th>Cost Per Day (₹)</th>
+                        <th>Availability</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="venueTableBody">
+                    <tr>
+                        <td colspan="7">Loading venues...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-footer">
+            <span id="venueTableCount">Showing 0 venues</span>
+        </div>
+    </div>
+
+    <!-- Add/Edit Venue Form -->
+    <div class="venue-panel" id="venueFormSection" hidden>
+        <h2 id="venueFormTitle">Add Venue</h2>
+
+        <form id="venueForm">
+            <input type="hidden" id="venueId">
+
+            <div class="form-grid">
+                <div>
+                    <label for="venueName">Venue Name *</label>
+                    <input id="venueName" type="text" required>
+                </div>
+
+                <div>
+                    <label for="venueLocation">Location *</label>
+                    <input id="venueLocation" type="text" required>
+                </div>
+
+                <div>
+                    <label for="venueCapacity">Capacity *</label>
+                    <input id="venueCapacity" type="number" min="1" required>
+                </div>
+
+                <div>
+                    <label for="venueCost">Cost Per Day (₹) *</label>
+                    <input id="venueCost" type="number" min="0" step="0.01" required>
+                </div>
+
+                <div>
+                    <label for="venueAvailability">Availability *</label>
+                    <select id="venueAvailability" required>
+                        <option value="Available">Available</option>
+                        <option value="Booked">Booked</option>
+                        <option value="Unavailable">Unavailable</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="venueDescription">Description</label>
+                    <textarea id="venueDescription" rows="3"
+                        placeholder="Enter venue description (optional)"></textarea>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="button secondary" id="cancelVenueForm">
+                    Cancel
+                </button>
+                <button type="submit" class="button" id="saveVenueButton">
+                    Save Venue
+                </button>
+            </div>
+
+            <p id="venueFormMessage" role="status"></p>
+        </form>
+    </div>
+
+</section>
+        
+       
+<section class="panel events" id="attendees">
+    <h2>Attendee Registration</h2>
+    <div class="attendance-summary">
+
+    <div class="attendance-card">
+        <h3>Total Registered</h3>
+        <p id="totalRegistered">0</p>
+    </div>
+
+    <div class="attendance-card">
+        <h3>Checked-In</h3>
+        <p id="totalCheckedIn">0</p>
+    </div>
+
+    <div class="attendance-card">
+        <h3>Absent</h3>
+        <p id="totalAbsent">0</p>
+    </div>
+
+    <div class="attendance-card">
+        <h3>Cancelled</h3>
+        <p id="totalCancelled">0</p>
+    </div>
+
+</div>
+
+    <form id="attendeeForm" onsubmit="return false;">
+
+        <label for="attendeeName">Full Name</label>
+        <input
+            type="text"
+            id="attendeeName"
+            name="full_name"
+            maxlength="100"
+            required
+        >
+
+        <label for="attendeeEmail">Email Address</label>
+        <input
+            type="email"
+            id="attendeeEmail"
+            name="email"
+            required
+        >
+
+        <label for="attendeePhone">Phone Number</label>
+        <input
+            type="tel"
+            id="attendeePhone"
+            name="phone"
+            pattern="[+]?[0-9]{7,15}"
+            title="Enter 7–15 digits, optionally starting with +"
+            required
+        >
+
+        <label for="attendeeEvent">Event</label>
+        <select id="attendeeEvent" name="event_id" required>
+            <option value="">Select an event</option>
+        </select>
+
+        <label for="attendeeCategory">Attendee Category</label>
+        <select id="attendeeCategory" name="category" required>
+            <option value="">Select category</option>
+            <option value="VIP">VIP</option>
+            <option value="Guest">Guest</option>
+            <option value="Speaker">Speaker</option>
+            <option value="Sponsor">Sponsor</option>
+            <option value="Volunteer">Volunteer</option>
+        </select>
+
+        <button type="submit">Register</button>
+
+        <p id="attendeeMessage" role="status"
+           aria-live="polite"></p>
+
+    </form>
+    <!-- Digital Ticket + Verification Layout -->
+
+<div class="ticket-verification-layout">
+
+    <!-- LEFT SIDE: QR SCANNER -->
+    <div class="checkin-scanner-card">
+
+        <h3>📷 Event Check-in</h3>
+        <p>Scan the attendee's QR code to check them in.</p>
+
+        <div id="qr-reader"></div>
+
+        <button type="button" id="startScannerButton">
+            Start Scanner
+        </button>
+
+        <button type="button" id="stopScannerButton" hidden>
+            Stop Scanner
+        </button>
+
+        <p id="scannerMessage" role="status" aria-live="polite"></p>
+
+        <form id="ticketVerificationForm">
+
+            <label for="verifyTicketId">Or enter Ticket ID</label>
+
+            <input
+                type="text"
+                id="verifyTicketId"
+                placeholder="e.g. EVT0037"
+                required
+            >
+
+            <button type="submit" id="verifyTicketButton">
+                Verify Ticket
+            </button>
+
+            <p id="ticketVerificationMessage"
+               role="status"
+               aria-live="polite"></p>
+
+        </form>
+    </div>
+
+    <!-- RIGHT SIDE: CHECK-IN RESULT -->
+    <div class="checkin-result-card">
+
+        <div id="ticketVerificationResult" hidden>
+
+            <div class="checkin-success-icon">✓</div>
+
+            <h2 id="verificationStatus"></h2>
+
+            <div class="attendee-details">
+
+                <p><strong>Ticket ID:</strong>
+                    <span id="verifiedTicketId"></span>
+                </p>
+
+                <p><strong>Attendee:</strong>
+                    <span id="verifiedAttendeeName"></span>
+                </p>
+
+                <p><strong>Status:</strong>
+                    <span id="verifiedTicketStatus"></span>
+                </p>
+
+            </div>
+
+            <button type="button" id="scanNextButton">
+                Scan Next
+            </button>
+
+        </div>
+
+        <div id="checkinPlaceholder">
+    
+        </div>
+
+    </div>
+
+</div>
+
+
+    <!-- Left: Generated Digital Ticket -->
+    <div id="digitalTicket"></div>
+
+
+    
+<div class="attendee-list">
+    <h3>Registered Attendees</h3>
+
+    <div class="table-container">
+        <table id="attendeeTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Event</th>
+                    <th>Category</th>
+                    <th>Actions</th>
+                    <th>attendance</th>
+                </tr>
+            </thead>
+            <tbody id="attendeeTableBody">
+                <tr>
+                    <td colspan="8">Loading attendees...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <button type="button" id="refreshAttendees">
+        Refresh Attendees
+    </button>
+</div>
+
+</section>
+
+<section class="panel events vendor-page" id="vendors">
+
+    <!-- Header -->
+    <div class="events-heading vendor-header">
+        <div>
+            <h2>Vendor Management</h2>
+            <p class="subheading">
+                Manage vendors, their services, contracts, and assignments.
+            </p>
+        </div>
+
+        <button type="button" class="button" id="showVendorForm">
+            + Add Vendor
+        </button>
+    </div>
+
+    <p id="vendorMessage" class="message" role="status"></p>
+
+    <!-- Statistics -->
+    <div class="vendor-stats">
+
+        <div class="vendor-stat-card vendor-blue">
+            <div class="vendor-stat-icon">♟</div>
+            <div>
+                <p>Total Vendors</p>
+                <h2 id="vendorTotalCount">0</h2>
+            </div>
+        </div>
+
+        <div class="vendor-stat-card vendor-green">
+            <div class="vendor-stat-icon">✓</div>
+            <div>
+                <p>Active Vendors</p>
+                <h2 id="vendorActiveCount">0</h2>
+            </div>
+        </div>
+
+        <div class="vendor-stat-card vendor-purple">
+            <div class="vendor-stat-icon">▦</div>
+            <div>
+                <p>Assigned to Events</p>
+                <h2 id="vendorAssignedCount">—</h2>
+            </div>
+        </div>
+
+        <div class="vendor-stat-card vendor-orange">
+            <div class="vendor-stat-icon">▤</div>
+            <div>
+                <p>Contracts Expiring Soon</p>
+                <h2 id="vendorExpiringCount">—</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Vendor Directory -->
+    <div class="vendor-directory">
+
+        <div class="vendor-directory-header">
+            <h3>♟ Vendor Directory</h3>
+
+            <div class="vendor-tools">
+
+                <select id="vendorCategoryFilter">
+                    <option value="">All Categories</option>
+                    <option value="Catering">Catering</option>
+                    <option value="Decoration">Decoration</option>
+                    <option value="Photography">Photography</option>
+                    <option value="Sound System">Sound System</option>
+                    <option value="Lighting">Lighting</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <input
+                    type="search"
+                    id="vendorSearchInput"
+                    placeholder="Search vendors..."
+                >
+
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Company</th>
+                        <th>Service Category</th>
+                        <th>Contact Person</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Approval</th>
+                        <th>Contract</th>
+                    </tr>
+                </thead>
+
+                <tbody id="vendorTableBody">
+                    <tr>
+                        <td colspan="8">Loading vendors...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p id="vendorTableCount">Showing 0 vendors</p>
+
+    </div>
+
+    <!-- Vendor Registration Form -->
+    <div class="vendor-form-card" id="vendorFormSection" hidden>
+
+        <h3 id="vendorFormTitle">Register New Vendor</h3>
+
+        <form id="vendorForm">
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label for="vendorCompanyName">Company Name *</label>
+                    <input type="text" id="vendorCompanyName"
+                           name="company_name" required maxlength="200">
+                </div>
+
+                <div class="field">
+                    <label for="vendorContactPerson">Contact Person *</label>
+                    <input type="text" id="vendorContactPerson"
+                           name="contact_person" required maxlength="150">
+                </div>
+
+                <div class="field">
+                    <label for="vendorEmail">Email *</label>
+                    <input type="email" id="vendorEmail"
+                           name="email" required>
+                </div>
+
+                <div class="field">
+                    <label for="vendorPhone">Phone *</label>
+                    <input type="tel" id="vendorPhone"
+                           name="phone" required>
+                </div>
+
+                <div class="field">
+                    <label for="vendorServiceType">Service Category *</label>
+                    <select id="vendorServiceType"
+                            name="service_type" required>
+                        <option value="">Select service</option>
+                        <option value="Catering">Catering</option>
+                        <option value="Decoration">Decoration</option>
+                        <option value="Photography">Photography</option>
+                        <option value="Sound System">Sound System</option>
+                        <option value="Lighting">Lighting</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="vendorAddress">Business Address</label>
+                    <textarea id="vendorAddress"
+                              name="address" rows="3"></textarea>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit" class="button"
+                        id="saveVendorButton">
+                    Register Vendor
+                </button>
+
+                <button type="button" class="button secondary"
+                        id="cancelVendorForm">
+                    Cancel
+                </button>
+
+            </div>
+
+            <p id="vendorFormMessage" class="message" role="status"></p>
+
+        </form>
+    </div>
+    <!-- Vendor Assignment -->
+<div class="vendor-assignment-panel">
+    <h3>Assign Vendors to Events</h3>
+    <p>Connect approved vendors with your events.</p>
+
+    <form id="vendorAssignmentForm">
+        <div class="vendor-assignment-grid">
+
+            <div>
+                <label for="assignmentEvent">Select Event</label>
+                <select id="assignmentEvent" required>
+                    <option value="">Select Event</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="assignmentVendor">Select Vendor</label>
+                <select id="assignmentVendor" required>
+                    <option value="">Select Vendor</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="assignmentCost">Assignment Cost</label>
+                <input
+                    type="number"
+                    id="assignmentCost"
+                    min="0"
+                    step="0.01"
+                    placeholder="Enter cost"
+                    required
+                >
+            </div>
+
+            <div>
+                <label for="assignmentStatus">Status</label>
+                <select id="assignmentStatus">
+                    <option value="Pending">Pending</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+            </div>
+
+        </div>
+
+        <button type="submit" class="btn-primary">
+            Assign Vendor
+        </button>
+
+        <p id="assignmentMessage"></p>
+    </form>
+
+    <h3>Vendor Assignments</h3>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Event</th>
+                    <th>Vendor</th>
+                    <th>Service</th>
+                    <th>Cost</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="vendorAssignmentTable">
+                <tr>
+                    <td colspan="6">Loading assignments...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</section>
+<!-- BUDGET & EXPENSE TRACKING -->
+<section id="expenses" class="panel content-section">
+
+    <!-- Page Heading -->
+    <div class="events-heading">
+        <div>
+            <h2>Budget & Expense Tracking</h2>
+            <p class="subheading">
+                Track event budgets, expenses, and remaining balances.
+            </p>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    <p id="expenseMessage" class="message" role="status"></p>
+
+    <!-- Event Filter -->
+    <div class="expense-filter-card">
+        <label for="expenseEventFilter">Select Event</label>
+        <select id="expenseEventFilter" required>
+            <option value="">Select an event</option>
+        </select>
+    </div>
+
+    <!-- Budget Summary -->
+    <div class="budget-summary-grid">
+
+        <div class="budget-card">
+            <h3>Total Budget</h3>
+            <p id="totalBudget">₹0.00</p>
+        </div>
+
+        <div class="budget-card">
+            <h3>Total Expenses</h3>
+            <p id="totalExpenses">₹0.00</p>
+        </div>
+
+        <div class="budget-card">
+            <h3>Remaining Budget</h3>
+            <p id="remainingBudget">₹0.00</p>
+        </div>
+
+        <div class="budget-card">
+            <h3>Budget Utilization</h3>
+            <p id="budgetUtilization">0%</p>
+        </div>
+
+    </div>
+
+    <!-- Add / Edit Expense Form -->
+    <div class="expense-form-card">
+
+        <h3 id="expenseFormTitle">Add New Expense</h3>
+
+        <form id="expenseForm">
+
+            <input type="hidden" id="expenseId">
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label for="expenseCategory">Expense Category *</label>
+                    <select id="expenseCategory" required>
+                        <option value="">Select category</option>
+                        <option value="Venue">Venue</option>
+                        <option value="Catering">Catering</option>
+                        <option value="Staffing">Staffing</option>
+                        <option value="Marketing">Marketing</option>
+                        <option value="Logistics">Logistics</option>
+                        <option value="Equipment">Equipment</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="expenseDescription">Description *</label>
+                    <input
+                        type="text"
+                        id="expenseDescription"
+                        placeholder="Enter expense description"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="expenseAmount">Amount (₹) *</label>
+                    <input
+                        type="number"
+                        id="expenseAmount"
+                        min="0"
+                        step="0.01"
+                        placeholder="Enter amount"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="expenseDate">Expense Date *</label>
+                    <input
+                        type="date"
+                        id="expenseDate"
+                        required
+                    >
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <button
+                    type="button"
+                    class="button secondary"
+                    id="cancelExpenseForm"
+                >
+                    Clear
+                </button>
+
+                <button
+                    type="submit"
+                    class="button"
+                    id="saveExpenseButton"
+                >
+                    Save Expense
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- Expense List -->
+    <div class="expense-list-card">
+
+        <div class="events-heading">
+            <div>
+                <h3>Expense Records</h3>
+                <p class="subheading">
+                    View, edit, and delete recorded expenses.
+                </p>
+            </div>
+        </div>
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Event</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Amount (₹)</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="expenseTableBody">
+                    <tr>
+                        <td colspan="7">Select an event to view expenses.</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="table-footer">
+            <span id="expenseTableCount">Showing 0 expenses</span>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- SPONSORSHIP MANAGEMENT -->
+<section class="panel" id="sponsorships">
+
+    <section class="heading">
+        <h1>Sponsorship Management</h1>
+        <p>Register sponsors and track sponsorship revenue.</p>
+    </section>
+
+    <!-- Sponsorship Summary -->
+    <div class="stats-grid">
+
+        <article class="stat-card budget-stat">
+            <div class="stat-icon">₹</div>
+            <div>
+                <p>Total Sponsorship Revenue</p>
+                <h2 id="totalSponsorshipRevenue">₹0</h2>
+            </div>
+        </article>
+
+        <article class="stat-card upcoming-stat">
+            <div class="stat-icon">⌛</div>
+            <div>
+                <p>Pending Sponsorship</p>
+                <h2 id="pendingSponsorshipAmount">₹0</h2>
+            </div>
+        </article>
+
+    </div>
+
+    <!-- Add Sponsor Form -->
+    <div class="dashboard-panel">
+        <h3 id="sponsorshipFormTitle">Register New Sponsor</h3>
+
+        <form id="sponsorshipForm">
+
+            <label for="sponsorEvent">Select Event</label>
+            <select id="sponsorEvent" required>
+                <option value="">Select Event</option>
+            </select>
+
+            <label for="sponsorName">Sponsor Name</label>
+            <input type="text" id="sponsorName"
+                   placeholder="Enter sponsor name" required>
+
+            <label for="sponsorContact">Contact Person</label>
+            <input type="text" id="sponsorContact"
+                   placeholder="Enter contact person">
+
+            <label for="sponsorEmail">Email</label>
+            <input type="email" id="sponsorEmail"
+                   placeholder="Enter email address">
+
+            <label for="sponsorPhone">Phone</label>
+            <input type="tel" id="sponsorPhone"
+                   placeholder="Enter phone number" required>
+
+            <label for="sponsorAmount">Sponsorship Amount (₹)</label>
+            <input type="number" id="sponsorAmount"
+                   min="0.01" step="0.01"
+                   placeholder="Enter amount" required>
+
+            <label for="sponsorCategory">Sponsorship Category</label>
+            <select id="sponsorCategory" required>
+                <option value="">Select Category</option>
+                <option value="Title">Title Sponsor</option>
+                <option value="Platinum">Platinum Sponsor</option>
+                <option value="Gold">Gold Sponsor</option>
+                <option value="Silver">Silver Sponsor</option>
+                <option value="Bronze">Bronze Sponsor</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <label for="sponsorPaymentStatus">Payment Status</label>
+            <select id="sponsorPaymentStatus" required>
+                <option value="Pending">Pending</option>
+                <option value="Received">Received</option>
+            </select>
+
+            <button type="submit" id="saveSponsorshipButton">
+                Register Sponsor
+            </button>
+
+        </form>
+
+        <p id="sponsorshipMessage"></p>
+    </div>
+
+    <!-- Sponsorship Table -->
+    <div class="dashboard-panel">
+        <h3>Registered Sponsors</h3>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sponsor</th>
+                        <th>Event</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Payment Status</th>
+                        <th>Contact</th>
+                    </tr>
+                </thead>
+
+                <tbody id="sponsorshipTableBody">
+                    <tr>
+                        <td colspan="6">No sponsorships loaded.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<!-- EXPENSE APPROVAL MANAGEMENT -->
+<section class="panel" id="expense-approval">
+
+    <section class="heading">
+        <h1>Expense Approval</h1>
+        <p>Review, approve or reject event expenses.</p>
+    </section>
+
+    <!-- Approval Summary -->
+    <div class="stats-grid">
+
+        <article class="stat-card upcoming-stat">
+            <div class="stat-icon">⌛</div>
+            <div>
+                <p>Pending Expenses</p>
+                <h2 id="pendingExpenseCount">0</h2>
+            </div>
+        </article>
+
+        <article class="stat-card events-stat">
+            <div class="stat-icon">✔</div>
+            <div>
+                <p>Approved Expenses</p>
+                <h2 id="approvedExpenseCount">0</h2>
+            </div>
+        </article>
+
+        <article class="stat-card venues-stat">
+            <div class="stat-icon">✖</div>
+            <div>
+                <p>Rejected Expenses</p>
+                <h2 id="rejectedExpenseCount">0</h2>
+            </div>
+        </article>
+
+    </div>
+
+    <!-- Expense Approval Table -->
+    <div class="dashboard-panel">
+
+        <h3>Expense Approval Requests</h3>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="expenseApprovalTableBody">
+                    <tr>
+                        <td colspan="7">Loading expense requests...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="panel events" id="reports">
+
+    <h2>Event Reports</h2>
+    <p>Generate and download event management reports.</p>
+
+    <div>
+    <label for="reportType">Report Type</label>
+    <select id="reportType">
+        <option value="performance">Event Performance</option>
+        <option value="attendees">Attendee Registration</option>
+        <option value="budget">Event-wise Budget</option>
+        <option value="vendors">Vendor Performance</option>
+    </select>
+</div>
+    <!-- Report Filters -->
+    <div class="report-filters">
+
+        <div>
+            <label for="reportEvent">Select Event</label>
+            <select id="reportEvent">
+                <option value="all">All Events</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="reportStartDate">Start Date</label>
+            <input type="date" id="reportStartDate">
+        </div>
+
+        <div>
+            <label for="reportEndDate">End Date</label>
+            <input type="date" id="reportEndDate">
+        </div>
+
+        <button type="button" id="generateReportBtn">
+            Generate Report
+        </button>
+
+    </div>
+
+    <!-- Report Types -->
+    <div class="report-types">
+
+        <div class="report-card">
+            <h3>Event Performance</h3>
+            <p>View event status, dates, capacity and performance.</p>
+        </div>
+
+        <div class="report-card">
+            <h3>Attendee Registration</h3>
+            <p>View attendee registration details and categories.</p>
+        </div>
+
+        <div class="report-card">
+            <h3>Event-wise Budget</h3>
+            <p>Compare event budgets, expenses and remaining amounts.</p>
+        </div>
+
+        <div class="report-card">
+            <h3>Vendor Performance</h3>
+            <p>View vendor assignments and performance statistics.</p>
+        </div>
+
+    </div>
+
+    <!-- Report Results -->
+    <div class="report-results">
+
+        <h3>Report Results</h3>
+
+        <div class="report-actions">
+            <button type="button" id="exportPDFBtn">
+                Download PDF
+            </button>
+
+            <button type="button" id="exportCSVBtn">
+                Export CSV
+            </button>
+        </div>
+
+        <div class="table-container">
+            <table id="reportTable">
+                <thead>
+                    <tr>
+                        <th>Report Data</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Generate a report to view results.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Operational Forecasting Section -->
+<section class="panel events" id="forecasting">
+
+    <h2>Operational Forecasting</h2>
+    <p>
+        Forecast expected attendance, equipment requirements
+        and suitable venues for upcoming events.
+    </p>
+
+    <div class="report-filters">
+        <button type="button" id="loadForecastBtn">
+            Generate Forecast
+        </button>
+    </div>
+
+<div id="forecastCharts" class="forecast-charts" hidden>
+
+    <div class="forecast-chart-card">
+        <h3>Attendance Forecast</h3>
+        <p>Expected attendees vs predicted attendance</p>
+        <div class="chart-wrapper">
+            <canvas id="attendanceForecastChart"></canvas>
+        </div>
+    </div>
+
+    <div class="forecast-chart-card">
+        <h3>Equipment Demand Distribution</h3>
+        <p>Total required equipment across upcoming events</p>
+        <div class="chart-wrapper">
+            <canvas id="equipmentDemandChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+
+    <div id="forecastingResults">
+        <p>Click Generate Forecast to view upcoming event forecasts.</p>
+    </div>
+
+</section>
+
+
+<!-- DAY 5: NOTIFICATIONS & REMINDERS -->
+<section class="panel events" id="notifications">
+
+    <h2>Notifications & Reminders</h2>
+    <p>
+        Manage attendee notifications, event reminders
+        and notification delivery status.
+    </p>
+
+    <!-- Notification Summary -->
+    <div class="stats-grid notification-stats">
+
+        <article class="stat-card events-stat">
+            <div class="stat-icon">🔔</div>
+            <div>
+                <p>Total Notifications</p>
+                <h2 id="totalNotificationsCount">0</h2>
+            </div>
+        </article>
+
+        <article class="stat-card upcoming-stat">
+            <div class="stat-icon">✓</div>
+            <div>
+                <p>Sent</p>
+                <h2 id="sentNotificationsCount">0</h2>
+            </div>
+        </article>
+
+        <article class="stat-card venues-stat">
+            <div class="stat-icon">⏳</div>
+            <div>
+                <p>Pending</p>
+                <h2 id="pendingNotificationsCount">0</h2>
+            </div>
+        </article>
+
+        <article class="stat-card resources-stat">
+            <div class="stat-icon">⚠</div>
+            <div>
+                <p>Failed</p>
+                <h2 id="failedNotificationsCount">0</h2>
+            </div>
+        </article>
+
+    </div>
+
+    <!-- Send Event Reminder -->
+    <div class="dashboard-panel notification-action-panel">
+
+        <h3>Send Event Reminder</h3>
+
+        <label for="notificationEventSelect">
+            Select Event
+        </label>
+
+        <select id="notificationEventSelect">
+            <option value="">Select an event</option>
+        </select>
+
+        <button type="button" id="sendEventReminderBtn">
+            🔔 Send Reminder
+        </button>
+
+        <p id="reminderActionMessage"></p>
+
+    </div>
+
+    <!-- Notification History -->
+    <div class="dashboard-panel notification-history-panel">
+
+        <div class="api-test-heading">
+            <h3>Notification History</h3>
+
+            <button type="button" id="refreshNotificationsBtn">
+                ↻ Refresh
+            </button>
+        </div>
+
+        <div class="dashboard-table-wrap">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Recipient</th>
+                        <th>Event</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Sent At</th>
+                    </tr>
+                </thead>
+
+                <tbody id="notificationHistoryBody">
+                    <tr>
+                        <td colspan="5">
+                            Click Refresh to load notification history.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Testing & Performance Dashboard -->
+
+<section class="panel events" id="testing-performance">
+
+    <h2>🛡️ Testing & Performance</h2>
+    <p>Ensure quality, security and optimal performance.</p>
+
+    <!-- Summary Cards -->
+    <div class="testing-summary-cards">
+
+        <div class="testing-card success-card">
+            <h3>✓ Test Success Rate</h3>
+            <p>100%</p>
+<small>5 of 5 completed tests passed</small>
+        </div>
+
+        <div class="testing-card response-card">
+            <h3>⏱ Average Response Time</h3>
+            <p>1241 ms</p>
+        </div>
+
+        <div class="testing-card load-card">
+            <h3>👥 Load Test Records</h3>
+            <p>10,000+</p>
+        </div>
+
+        <div class="testing-card security-card">
+            <h3>🔒 Security Status</h3>
+           <p>Basic Checks Passed</p>
+        </div>
+
+    </div>
+
+    <!-- Performance Overview -->
+    <div class="testing-middle-layout">
+
+        <div class="testing-box performance-overview">
+            <h3>📊 Performance Overview</h3>
+            <canvas id="performanceOverviewChart"></canvas>
+        </div>
+
+        <div class="testing-box test-results">
+            <h3>🛡️ Test Results</h3>
+
+            <div class="test-result-row">
+                <span>✓ Event Creation & Scheduling</span>
+                <span class="test-status passed">Tested</span>
+            </div>
+
+            <div class="test-result-row">
+                <span>✓ Attendee Registration & QR</span>
+                <span class="test-status passed">Tested</span>
+            </div>
+
+            <div class="test-result-row">
+                <span>✓ Vendor Management</span>
+                <span class="test-status passed">Tested</span>
+            </div>
+
+            <div class="test-result-row">
+                <span>✓ Budget & Reports</span>
+                <span class="test-status passed">Tested</span>
+            </div>
+
+            <div class="test-result-row">
+                <span>! Scheduling Past Date Validation</span>
+                <span class="test-status passed">Passed</span>
+            </div>
+
+            <div class="test-result-row">
+                <span>! API Performance Measurements</span>
+                <span class="test-status pending">Pending</span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Bottom Dashboard Cards -->
+    <div class="testing-bottom-layout">
+
+        <div class="testing-box load-results">
+            <h3>👥 Load Test Results</h3>
+            <h2>10,000+</h2>
+            <p>Simulated attendee records</p>
+            <p>Database records created successfully.</p>
+            <p>Attendee API opened successfully.</p>
+        </div>
+
+        <div class="testing-box security-scan">
+            <h3>🔒 Security Review</h3>
+
+            <div class="test-result-row">
+                <span>Valid Login</span>
+                <span class="test-status passed">Passed</span>
+            </div>
+
+            <div class="test-result-row">
+                <span>Invalid Login</span>
+                <span class="test-status passed">Rejected</span>
+            </div>
+
+            <div class="test-result-row">
+                <span>Logout</span>
+                <span class="test-status passed">Passed</span>
+            </div>
+
+            <div class="test-result-row">
+                <span>Unauthenticated Events API</span>
+                <span class="test-status passed">401 Verified</span>
+            </div>
+
+            <p>Full security audit still pending.</p>
+        </div>
+
+        <div class="testing-box testing-summary">
+            <h3>📋 Testing Summary</h3>
+
+            <p>Load Test: <strong>10,000 records</strong></p>
+            <p>Mobile Testing: <strong>Emulation Passed</strong></p>
+            <p>Authentication: <strong>Tested</strong></p>
+            <p>Past Date Validation: <strong>Passed</strong></p>
+            <p>JMeter Measurements: <strong>Pending</strong></p>
+
+        </div>
+
+    </div>
+
+</section>
+        <section class="panel events placeholder-section" id="settings">
+            <h2>Settings</h2>
+            <p>Dashboard settings.</p>
+
+        </section>
+    </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,16 @@
+
+Hello Organizer,
+
+Good news! Your event expense has been approved.
+
+Expense Details:
+Event Name: {{ event_name }}
+Expense Category: {{ category }}
+Description: {{ description }}
+Amount: Rs. {{ amount }}
+Approval Status: Approved
+
+The expense has been successfully approved.
+
+Thank you,
+EventSphere Team

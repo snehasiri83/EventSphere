@@ -1,0 +1,4 @@
+Label,# Samples,Average,Min,Max,Std. Dev.,Error %,Throughput,Received KB/sec,Sent KB/sec,Avg. Bytes
+EventSphere Login,50,1162,1008,1334,100.34,0.000%,.99384,0.63,0.23,646.0
+Get Events API,50,12,10,22,1.79,0.000%,1.01647,2.64,0.22,2663.0
+TOTAL,100,587,10,1334,579.05,0.000%,1.98712,3.21,0.44,1654.5

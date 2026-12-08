@@ -1,0 +1,16 @@
+
+Hello Organizer,
+
+Your event expense has been reviewed and rejected.
+
+Expense Details:
+Event Name: {{ event_name }}
+Expense Category: {{ category }}
+Description: {{ description }}
+Amount: Rs. {{ amount }}
+Approval Status: Rejected
+
+Please review the expense details and make the necessary corrections.
+
+Thank you,
+EventSphere Team

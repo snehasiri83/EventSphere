@@ -1,0 +1,15 @@
+
+Hello {{ attendee_name }},
+
+Your registration for the event has been successfully completed!
+
+Event Details:
+Event Name: {{ event_name }}
+Event Date: {{ event_date }}
+Start Time: {{ start_time }}
+Venue: {{ venue_name }}
+
+We look forward to seeing you at the event!
+
+Thank you,
+EventSphere Team
